@@ -1,0 +1,32 @@
+<div class="product-card card h-100 border-0 shadow-sm">
+    <div class="product-img-wrapper position-relative">
+        <a href="{{ url_for('product_detail', slug=product.slug) }}">
+            <img src="{{ product.image or 'https://via.placeholder.com/300x300' }}" class="product-img" alt="{{ product.name }}">
+        </a>
+        {% if product.on_sale %}
+        <span class="badge-sale">Sale</span>
+        {% endif %}
+        {% if product.featured %}
+        <span class="badge-featured">Hot</span>
+        {% endif %}
+        <div class="product-actions">
+            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary">
+                <i class="bi bi-cart-plus me-1"></i>Add to Cart
+            </a>
+        </div>
+    </div>
+    <div class="product-info">
+        <div class="product-category">{{ product.category.name }}</div>
+        <h6 class="product-title">
+            <a href="{{ url_for('product_detail', slug=product.slug) }}" class="text-decoration-none text-dark">{{ product.name }}</a>
+        </h6>
+        <div class="product-price">
+            <span class="price-current">${{ "%.2f"|format(product.price) }}</span>
+            {% if product.original_price %}
+            <span class="price-original">${{ "%.2f"|format(product.original_price) }}</span>
+            <span class="price-discount">-{{ "%.0f"|format((1 - product.price/product.original_price) * 100) }}%</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+

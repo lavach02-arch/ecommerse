@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed - ShopEase{% endblock %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    <div class="success-circle mx-auto mb-4">
+                        <i class="bi bi-check-lg fs-1 text-white"></i>
+                    </div>
+                    <h2 class="fw-bold">Order Placed Successfully!</h2>
+                    <p class="text-secondary">Thank you for your purchase. Your order #{{ order.id }} has been confirmed.</p>
+                </div>
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Order Details</h5>
+                        <div class="row mb-3">
+                            <div class="col-sm-6"><strong>Order ID:</strong> #{{ order.id }}</div>
+                            <div class="col-sm-6"><strong>Date:</strong> {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                            <div class="col-sm-6"><strong>Status:</strong> <span class="badge bg-warning text-dark">{{ order.status.title() }}</span></div>
+                            <div class="col-sm-6"><strong>Total:</strong> <span class="text-primary fw-bold">${{ "%.2f"|format(order.total) }}</span></div>
+                        </div>
+                        <hr>
+                        <h6 class="fw-bold">Items</h6>
+                        {% for item in order.items %}
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{{ item.product.image or 'https://via.placeholder.com/50' }}" alt="" class="rounded me-3" width="50" height="50">
+                            <div class="flex-grow-1">
+                                <span>{{ item.product.name }}</span>
+                            </div>
+                            <span class="text-secondary">x{{ item.quantity }}</span>
+                            <span class="fw-bold ms-3">${{ "%.2f"|format(item.price * item.quantity) }}</span>
+                        </div>
+                        {% endfor %}
+                        <hr>
+                        <h6 class="fw-bold">Shipping Address</h6>
+                        <p class="mb-0">{{ order.shipping_name }}<br>{{ order.shipping_address }}<br>{{ order.shipping_city }}<br>Phone: {{ order.shipping_phone }}</p>
+                    </div>
+                </div>
+                <!-- Delivery Tracking Info -->
+                <div class="card border-0 shadow-sm mb-4 bg-light">
+                    <div class="card-body text-center">
+                        <i class="bi bi-truck fs-2 text-primary mb-2"></i>
+                        <h5 class="fw-bold">Track Your Delivery</h5>
+                        <p class="text-muted mb-3">You can track your order status anytime using your order ID.</p>
+                        <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-primary">
+                            <i class="bi bi-geo-alt me-2"></i>Track Order #{{ order.id }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">Continue Shopping</a>
+                    <a href="{{ url_for('my_orders') }}" class="btn btn-outline-primary btn-lg ms-2">View My Orders</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

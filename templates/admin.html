@@ -1,0 +1,410 @@
+  {% extends "base.html" %}
+{% block title %}Admin Panel - ShopEase{% endblock %}
+{% block content %}
+<section class="py-4">
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2 text-primary"></i>Admin Dashboard</h2>
+                <p class="text-muted mb-0">Welcome back, Administrator | {{ now.strftime('%B %d, %Y') }}</p>
+            </div>
+            <a href="{{ url_for('new_product') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-lg me-2"></i>Add New Product
+            </a>
+        </div>
+
+        <!-- Stats Cards Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="card admin-stat-card border-0 overflow-hidden" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body text-white position-relative">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="mb-1 opacity-75">Total Products</p>
+                                <h2 class="fw-bold mb-0">{{ products|length }}</h2>
+                                <small class="opacity-75">Across {{ categories|length }} categories</small>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25 rounded-circle p-3">
+                                <i class="bi bi-box-seam fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card admin-stat-card border-0 overflow-hidden" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="card-body text-white position-relative">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="mb-1 opacity-75">Total Orders</p>
+                                <h2 class="fw-bold mb-0">{{ orders|length }}</h2>
+                                <small class="opacity-75">{{ pending_orders }} pending</small>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25 rounded-circle p-3">
+                                <i class="bi bi-cart-check fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card admin-stat-card border-0 overflow-hidden" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="card-body text-white position-relative">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="mb-1 opacity-75">Registered Users</p>
+                                <h2 class="fw-bold mb-0">{{ users|length }}</h2>
+                                <small class="opacity-75">+{{ new_users_today }} today</small>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25 rounded-circle p-3">
+                                <i class="bi bi-people fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card admin-stat-card border-0 overflow-hidden" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="card-body text-white position-relative">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="mb-1 opacity-75">Total Revenue</p>
+                                <h2 class="fw-bold mb-0">${{ "%.0f"|format(total_revenue) }}</h2>
+                                <small class="opacity-75">${{ "%.0f"|format(today_revenue) }} today</small>
+                            </div>
+                            <div class="stat-icon bg-white bg-opacity-25 rounded-circle p-3">
+                                <i class="bi bi-currency-dollar fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Products Management -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Products Management</h5>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-success">{{ active_products }} Active</span>
+                            <span class="badge bg-warning">{{ low_stock }} Low Stock</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 admin-table">
+                                <thead>
+                                    <tr class="bg-light">
+                                        <th class="fw-semibold">Product</th>
+                                        <th class="fw-semibold">Category</th>
+                                        <th class="fw-semibold">Price</th>
+                                        <th class="fw-semibold">Stock</th>
+                                        <th class="fw-semibold">Status</th>
+                                        <th class="fw-semibold text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in products %}
+                                    <tr class="hover-row">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="{{ p.image or 'https://via.placeholder.com/50' }}" 
+                                                     class="rounded-3 me-3" width="50" height="50" style="object-fit: cover;">
+                                                <div>
+                                                    <div class="fw-semibold">{{ p.name }}</div>
+                                                    <small class="text-muted">ID: #{{ p.id }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">{{ p.category.name }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">${{ "%.2f"|format(p.price) }}</div>
+                                            {% if p.original_price %}
+                                            <small class="text-muted text-decoration-line-through">${{ "%.2f"|format(p.original_price) }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 6px; width: 60px;">
+                                                    <div class="progress-bar bg-{{ 'success' if p.stock>20 else 'warning' if p.stock>5 else 'danger' }}" 
+                                                         style="width: {{ min(p.stock, 100) }}%"></div>
+                                                </div>
+                                                <span class="small">{{ p.stock }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if p.on_sale %}
+                                            <span class="badge bg-danger">Sale</span>
+                                            {% endif %}
+                                            {% if p.featured %}
+                                            <span class="badge bg-success">Featured</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{{ url_for('edit_product', product_id=p.id) }}" 
+                                               class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a href="{{ url_for('delete_product', product_id=p.id) }}" 
+                                               class="btn btn-sm btn-outline-danger" 
+                                               onclick="return confirm('Are you sure you want to delete this product?')" title="Delete">
+                                                <i class="bi bi-trash3"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Panel -->
+            <div class="col-lg-4">
+                <!-- Order Status Chart -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart me-2 text-primary"></i>Order Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="order-status-list">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="status-dot bg-warning me-2"></div>
+                                    <span>Pending</span>
+                                </div>
+                                <span class="fw-bold">{{ status_counts.pending }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="status-dot bg-info me-2"></div>
+                                    <span>Processing</span>
+                                </div>
+                                <span class="fw-bold">{{ status_counts.processing }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="status-dot bg-primary me-2"></div>
+                                    <span>Shipped</span>
+                                </div>
+                                <span class="fw-bold">{{ status_counts.shipped }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="status-dot bg-success me-2"></div>
+                                    <span>Delivered</span>
+                                </div>
+                                <span class="fw-bold">{{ status_counts.delivered }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="status-dot bg-danger me-2"></div>
+                                    <span>Cancelled</span>
+                                </div>
+                                <span class="fw-bold">{{ status_counts.cancelled }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Categories -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-trophy me-2 text-warning"></i>Top Categories</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for cat in top_categories %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ cat.image }}" class="rounded-circle me-2" width="35" height="35" style="object-fit: cover;">
+                                <span>{{ cat.name }}</span>
+                            </div>
+                            <span class="badge bg-light text-dark">{{ cat.product_count }} products</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-lightning me-2 text-warning"></i>Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('new_product') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-plus-lg me-2"></i>Add Product
+                            </a>
+                            <a href="{{ url_for('shop') }}" class="btn btn-outline-success">
+                                <i class="bi bi-shop me-2"></i>View Store
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-bag-check me-2 text-primary"></i>Recent Orders</h5>
+                <span class="badge bg-primary">{{ orders|length }} Total</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 admin-table">
+                        <thead>
+                            <tr class="bg-light">
+                                <th class="fw-semibold">Order #</th>
+                                <th class="fw-semibold">Customer</th>
+                                <th class="fw-semibold">Items</th>
+                                <th class="fw-semibold">Total</th>
+                                <th class="fw-semibold">Status</th>
+                                <th class="fw-semibold">Tracking</th>
+                                <th class="fw-semibold">Date</th>
+                                <th class="fw-semibold text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for o in orders[:20] %}
+                            <tr class="hover-row">
+                                <td><span class="fw-bold text-primary">#{{ "{:04d}".format(o.id) }}</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-2" style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">
+                                            {{ o.user.username[0]|upper }}
+                                        </div>
+                                        <span>{{ o.user.username }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ o.items|length }} items</td>
+                                <td class="fw-bold">${{ "%.2f"|format(o.total) }}</td>
+                                <td>
+                                    <form action="{{ url_for('update_order_status', order_id=o.id) }}" method="post">
+                                        {% set status_bg = 'rgba(255,193,7,0.2)' if o.status=='pending' else 'rgba(13,110,253,0.2)' if o.status=='processing' else 'rgba(13,202,240,0.2)' if o.status=='shipped' else 'rgba(25,135,84,0.2)' if o.status=='delivered' else 'rgba(220,53,69,0.2)' %}
+                                        {% set status_color = '#856404' if o.status=='pending' else '#084298' if o.status=='processing' else '#055160' if o.status=='shipped' else '#0f5132' if o.status=='delivered' else '#842029' %}
+                                        <select name="status" class="form-select form-select-sm badge-status" 
+                                                style="width: auto; border: none; background: {{ status_bg }}; color: {{ status_color }};"
+                                                onchange="this.form.submit()">
+                                            <option value="pending" {{ 'selected' if o.status=='pending' }}>Pending</option>
+                                            <option value="processing" {{ 'selected' if o.status=='processing' }}>Processing</option>
+                                            <option value="shipped" {{ 'selected' if o.status=='shipped' }}>Shipped</option>
+                                            <option value="delivered" {{ 'selected' if o.status=='delivered' }}>Delivered</option>
+                                            <option value="cancelled" {{ 'selected' if o.status=='cancelled' }}>Cancelled</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if o.tracking_number %}
+                                    <small class="d-block font-monospace">{{ o.tracking_number }}</small>
+                                    <small class="text-muted">{{ o.carrier or 'N/A' }}</small>
+                                    {% else %}
+                                    <small class="text-muted">Not set</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ o.created_at.strftime('%b %d, %Y') }}</td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-info me-1" data-bs-toggle="modal" data-bs-target="#trackingModal{{ o.id }}">
+                                        <i class="bi bi-truck"></i>
+                                    </button>
+                                    <a href="{{ url_for('view_order', order_id=o.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            <!-- Tracking Modal -->
+                            <div class="modal fade" id="trackingModal{{ o.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-bold">Update Tracking - Order #{{ "{:04d}".format(o.id) }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form action="{{ url_for('update_tracking', order_id=o.id) }}" method="post">
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Tracking Number</label>
+                                                    <input type="text" name="tracking_number" class="form-control" value="{{ o.tracking_number or '' }}" placeholder="e.g., TRK001234AB">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Carrier</label>
+                                                    <select name="carrier" class="form-select">
+                                                        <option value="">Select Carrier</option>
+                                                        <option value="FedEx" {{ 'selected' if o.carrier=='FedEx' }}>FedEx</option>
+                                                        <option value="UPS" {{ 'selected' if o.carrier=='UPS' }}>UPS</option>
+                                                        <option value="DHL" {{ 'selected' if o.carrier=='DHL' }}>DHL</option>
+                                                        <option value="USPS" {{ 'selected' if o.carrier=='USPS' }}>USPS</option>
+                                                        <option value="Amazon Logistics" {{ 'selected' if o.carrier=='Amazon Logistics' }}>Amazon Logistics</option>
+                                                        <option value="Local Courier" {{ 'selected' if o.carrier=='Local Courier' }}>Local Courier</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Estimated Delivery</label>
+                                                    <input type="date" name="estimated_delivery" class="form-control" 
+                                                           value="{{ o.estimated_delivery.strftime('%Y-%m-%d') if o.estimated_delivery else '' }}">
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="submit" class="btn btn-primary">Save Tracking Info</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.admin-stat-card {
+    border-radius: 16px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.admin-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15) !important;
+}
+.stat-icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.admin-table thead tr {
+    background: #f8f9fa !important;
+}
+.admin-table tbody tr.hover-row {
+    transition: background-color 0.2s;
+}
+.admin-table tbody tr.hover-row:hover {
+    background-color: #f8f9fa;
+}
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+.badge-status {
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+.avatar-circle {
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}
+
